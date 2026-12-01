@@ -14,8 +14,8 @@ export default async function handler(req,res){if(method(req,res,['POST']))retur
   const pricing=await quote(d);
   const receipt=decodeImage(d.receipt,3*1024*1024);
   const ref=typeof d.reference==='string'&&/^GD-[A-Z0-9-]{8,48}$/.test(d.reference)?d.reference:newOrderRef();
-  receiptPath=`cloudinary/${new Date().toISOString().slice(0,10)}/${randomUUID()}.${receipt.ext}`;
-  await uploadReceipt(receiptPath,d.receipt);
+  const desiredReceiptPath=`cloudinary/${new Date().toISOString().slice(0,10)}/${randomUUID()}.${receipt.ext}`;
+  receiptPath=await uploadReceipt(desiredReceiptPath,d.receipt);
   // One database transaction locks stock rows, reserves quantities, and inserts
   // the order + items together. A concurrent checkout cannot oversell stock.
   try {
