@@ -12,7 +12,7 @@ export default async function handler(req,res){if(method(req,res,['POST']))retur
   const s=await settings();if(!/^\d{10}$/.test(s.account_number)||!s.account_name||!s.bank_name)return fail(res,503,'Bank transfer details are not ready. Do not transfer money.');
   if(!process.env.RESEND_API_KEY||!process.env.RESEND_FROM||!process.env.ADMIN_NOTIFY_EMAIL||!/^https:\/\//.test(process.env.SITE_ORIGIN||''))return fail(res,503,'Order notifications are not configured yet');
   const pricing=await quote(d);
-  const receipt=decodeImage(d.receipt);
+  const receipt=decodeImage(d.receipt,3*1024*1024);
   const ref=typeof d.reference==='string'&&/^GD-[A-Z0-9-]{8,48}$/.test(d.reference)?d.reference:newOrderRef();
   receiptPath=`cloudinary/${new Date().toISOString().slice(0,10)}/${randomUUID()}.${receipt.ext}`;
   await uploadReceipt(receiptPath,d.receipt);

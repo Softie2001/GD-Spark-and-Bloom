@@ -9,5 +9,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: npm run check
       - run: node tests/private-receipts-smoke.mjs
+      - run: node tests/receipt-size-smoke.mjs
       - run: node tests/mobile-input-zoom-smoke.mjs
       - run: npm test
