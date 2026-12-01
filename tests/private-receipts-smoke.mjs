@@ -4,8 +4,8 @@ Object.assign(process.env,{CLOUDINARY_CLOUD_NAME:'test',CLOUDINARY_API_KEY:'key'
 const path='cloudinary/2026-11-28/12345678-1234-1234-1234-123456789abc.jpg';
 const id='gd-spark-bloom/receipts/2026-11-28/12345678-1234-1234-1234-123456789abc';
 let calls=0;
-globalThis.fetch=async(url,opts)=>{calls++;assert.equal(opts.body.get('type'),'authenticated');assert.equal(opts.body.get('public_id'),id);assert.ok(opts.body.get('signature'));return {ok:true,json:async()=>url.endsWith('/upload')?{type:'authenticated',public_id:id}:{result:'ok'}}};
+globalThis.fetch=async(url,opts)=>{calls++;assert.equal(opts.body.get('type'),'authenticated');assert.equal(opts.body.get('public_id'),id);assert.equal(opts.body.get('signature'),null);assert.equal(opts.body.get('api_key'),null);assert.equal(opts.headers.Authorization,'Basic '+Buffer.from('key:secret').toString('base64'));return {ok:true,json:async()=>url.endsWith('/upload')?{type:'authenticated',public_id:id}:{result:'ok'}}};
 await uploadReceipt(path,'data:image/jpeg;base64,'+Buffer.from([255,216,255,224,0,16]).toString('base64'));
 const url=new URL(await receiptUrl(path));assert.equal(url.searchParams.get('type'),'authenticated');assert.ok(url.searchParams.get('signature'));assert.equal(url.searchParams.get('attachment'),'false');assert.ok(Number(url.searchParams.get('expires_at'))>Date.now()/1000);assert.ok(!url.href.includes('secret'));
 await deleteReceiptStrict(path);assert.equal(calls,2);await assert.rejects(deleteReceiptStrict('../bad'));
-console.log('PASS private receipt routing and signing (mocked provider)');
+console.log('PASS private receipt Basic authentication, private upload, signed expiring delivery and cleanup (mocked provider)');
