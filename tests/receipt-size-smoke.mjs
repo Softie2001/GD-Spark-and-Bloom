@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {decodeImage,body} from '../lib/server.js';
+const site=readFileSync('site.js','utf8');
+const orders=readFileSync('api/orders.js','utf8');
+assert.match(site,/maximum 5 MB/);
+assert.doesNotMatch(site,/receipt under 1 MB|maximum 1 MB/);
+assert.match(site,/file\.size>5\*1024\*1024/);
+assert.match(site,/canvas\.toDataURL\('image\/jpeg'/);
+assert.match(orders,/decodeImage\(d\.receipt,3\*1024\*1024\)/);
+const size=2*1024*1024;
+const jpg=Buffer.alloc(size);jpg[0]=255;jpg[1]=216;jpg[2]=255;
+const encoded='data:image/jpeg;base64,'+jpg.toString('base64');
+assert.throws(()=>decodeImage(encoded),/Image too large/);
+assert.equal(decodeImage(encoded,3*1024*1024).bytes.length,size);
+assert.equal(body({headers:{'content-length':'4000000'},body:{receipt:encoded}}).receipt,encoded);
+assert.throws(()=>body({headers:{'content-length':'4200000'},body:{}}),/Upload too large/);
+console.log('PASS | 5 MB original receipt upload, phone-side compression, 3 MB server receipt and 4.1 MB JSON guard');
