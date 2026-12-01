@@ -5,7 +5,7 @@ for(const path of files){const text=fs.readFileSync(path,'utf8');assert.doesNotM
 const order=fs.readFileSync('api/orders.js','utf8');
 assert.match(order,/if\(typeof d\.website==='string'&&d\.website\.trim\(\)\)/);
 assert.match(order,/quote\(d\)/);
-assert.match(order,/decodeImage\(d\.receipt\)/);
+assert.match(order,/decodeImage\(d\.receipt(?:,3\*1024\*1024)?\)/);
 assert.match(order,/sendAdminMail\(/);
 assert.match(order,/Pending verification/);
 const live=fs.readFileSync('live.js','utf8');
